@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Furniture Shop Mobile</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #c8a27a, #e6d3b3, #f3e7d3);
+        background-size: 300% 300%;
+        animation: bg 8s ease infinite;
+    }
+
+    @keyframes bg {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .phone {
+        width: 100vw;
+        height: 100vh;
+        background: #fffaf3;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 10px;
+        background: #f7efe4;
+        overflow-y: auto;
+    }
+
+    .item {
+        border-radius: 16px;
+        overflow: hidden;
+        position: relative;
+        height: 160px;
+        box-shadow: 0 6px 18px rgba(120,80,40,0.12);
+        cursor: pointer;
+    }
+
+    .item img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+    }
+
+    .name {
+        position: absolute;
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+        font-size: 12px;
+        background: rgba(90,61,43,0.75);
+        color: white;
+        padding: 4px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    /* FIXED CART BUTTON (always visible) */
+    .cart-btn {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #5a3d2b;
+        color: white;
+        padding: 14px 30px;
+        font-size: 16px;
+        border-radius: 30px;
+        cursor: pointer;
+        z-index: 9999;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .cart {
+        display: none;
+        flex: 1;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    input {
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #d2b89c;
+        width: 70%;
+        margin-top: 20px;
+        background: #fffaf3;
+    }
+
+    .confirm {
+        font-size: 40px;
+        margin-top: 20px;
+        cursor: pointer;
+        color: #5a3d2b;
+    }
+
+    .flying {
+        position: fixed;
+        width: 70px;
+        height: 70px;
+        z-index: 999;
+        transition: all 0.7s ease;
+        pointer-events: none;
+    }
+
+    .result {
+        font-size: 28px;
+        color: #5a3d2b;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+    <div id="shop">
+
+        <div class="grid">
+
+            <div class="item"><img src="https://images.unsplash.com/photo-1618220179428-22790b461013"><div class="name">Mirror</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1616627451515-cbc80e5ece35"><div class="name">Wardrobe</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7"><div class="name">Sofa</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511"><div class="name">Bed</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4"><div class="name">Lamp</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1540932239986-30128078f3c5"><div class="name">Chandelier</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"><div class="name">Curtains</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1615874959474-d609969a20ed"><div class="name">Table</div></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1567016432779-094069958ea5"><div class="name">Shelf</div></div>
+
+        </div>
+    </div>
+
+    <div id="cart" class="cart">
+        <div class="result" id="resultText">NAME</div>
+        <input type="text" id="nameInput" placeholder="Enter your name">
+        <div class="confirm" onclick="done()">✅</div>
+    </div>
+
+    <div class="cart-btn" id="cartBtn" onclick="openCart()">🛒 CART</div>
+
+</div>
+
+<script>
+const items = document.querySelectorAll('.item');
+
+items.forEach(item => {
+    item.addEventListener('click', () => {
+
+        const rect = item.getBoundingClientRect();
+        const cart = document.getElementById('cartBtn').getBoundingClientRect();
+
+        const clone = item.cloneNode(true);
+        clone.classList.add('flying');
+
+        clone.style.left = rect.left + 'px';
+        clone.style.top = rect.top + 'px';
+
+        document.body.appendChild(clone);
+
+        setTimeout(() => {
+            clone.style.left = cart.left + 'px';
+            clone.style.top = cart.top + 'px';
+            clone.style.opacity = '0';
+            clone.style.transform = 'scale(0.2)';
+        }, 10);
+
+        setTimeout(() => clone.remove(), 700);
+    });
+});
+
+function openCart() {
+    document.getElementById("shop").style.display = "none";
+    document.getElementById("cart").style.display = "flex";
+}
+
+function done() {
+    const name = document.getElementById("nameInput").value || "NAME";
+    document.getElementById("resultText").innerText = name;
+}
+</script>
+
+</body>
+</html>
